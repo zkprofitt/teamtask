@@ -17,7 +17,7 @@ TEAMTASK menjawabnya dengan satu platform terpusat. Detail lengkap ada di [PRD.m
 
 ## Tim
 
-| No | Nama | Universitas | Peran di Modul 6 |
+| No | Nama | Universitas | Peran |
 |----|------|-------------|------------------|
 | 1 | Moch Iqbal Dwi Ardiansyah | Politeknik Elektronika Negeri Surabaya | PRD: Scope & User Flow |
 | 2 | Zaky Daffa Fiddien | Universitas Bina Sarana Informatika |Repo Maintainer |
