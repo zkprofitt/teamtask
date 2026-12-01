@@ -1,0 +1,41 @@
+# Sistem operasi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+
+# Rahasia dan konfigurasi lokal (JANGAN di-commit)
+.env
+.env.*
+!.env.example
+config.local.php
+
+# Dependensi
+node_modules/
+vendor/
+
+# Log dan cache
+*.log
+logs/
+cache/
+storage/logs/
+
+# Berkas unggahan pengguna
+uploads/
+public/uploads/
+
+# Build output
+dist/
+build/
+
+# Dump database lokal
+*.sql
+!database/schema.sql
+
+# Arsip sementara
+*.zip
+*.rar
