@@ -17,18 +17,20 @@ TEAMTASK menjawabnya dengan satu platform terpusat. Detail lengkap ada di [PRD.m
 
 ## Tim
 
-| No | Nama | Universitas | Peran di Modul 6 |
+| No | Nama | Universitas | Peran |
 |----|------|-------------|------------------|
-| 1 | Moch Iqbal Dwi Ardiansyah | Politeknik Elektronika Negeri Surabaya | _(isi: mis. Repo Maintainer)_ |
-| 2 | Zaky Daffa Fiddien | Universitas Bina Sarana Informatika | _(isi: mis. PRD: Scope & User Flow)_ |
-| 3 | Muhamad Adlis Fachril Husaini | Universitas Buana Perjuangan Karawang | _(isi: mis. PRD: Tech & Components)_ |
-| 4 | Muhamad Andriyansa Ihram | Universitas Bina Sarana Informatika | _(isi: mis. README & PR Reviewer)_ |
-| 5 | Muhamad Arifin | Universitas Bina Sarana Informatika | _(isi: mis. PR Reviewer / PRD pendukung)_ |
+| 1 | Moch Iqbal Dwi Ardiansyah | Politeknik Elektronika Negeri Surabaya | PRD: Scope & User Flow |
+| 2 | Zaky Daffa Fiddien | Universitas Bina Sarana Informatika |Repo Maintainer |
+| 3 | Muhamad Adlis Fachril Husaini | Universitas Buana Perjuangan Karawang | README & PR Reviewer |
+| 4 | Muhamad Andriyansa Ihram | Universitas Bina Sarana Informatika |  PRD: Tech & Components |
+| 5 | Muhamad Arifin | Universitas Bina Sarana Informatika | PR Reviewer / PRD pendukung |
 
 ## Desain (Figma)
 
 - Wireframe : https://www.figma.com/design/YZMXUzNk1WMfDcqVzlE9ly/Untitled?node-id=0-1&t=qyOm7PGouIDLaUoN-1
+
 - Prototype: https://www.figma.com/proto/YZMXUzNk1WMfDcqVzlE9ly/vinix7?node-id=79-2&p=f&t=01sVM04yFvemuquH-1&scaling=min-zoom&content-scaling=fixed&page-id=76%3A2&starting-point-node-id=79%3A2
+
 
 ## Fitur Utama
 
