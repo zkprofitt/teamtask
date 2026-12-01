@@ -28,7 +28,9 @@ TEAMTASK menjawabnya dengan satu platform terpusat. Detail lengkap ada di [PRD.m
 ## Desain (Figma)
 
 - Wireframe : https://www.figma.com/design/YZMXUzNk1WMfDcqVzlE9ly/Untitled?node-id=0-1&t=qyOm7PGouIDLaUoN-1
-- Prototype:(https://www.figma.com/proto/YZMXUzNk1WMfDcqVzlE9ly/vinix7?node-id=79-2&p=f&t=01sVM04yFvemuquH-1&scaling=min-zoom&content-scaling=fixed&page-id=76%3A2&starting-point-node-id=79%3A2)
+
+- Prototype: https://www.figma.com/proto/YZMXUzNk1WMfDcqVzlE9ly/vinix7?node-id=79-2&p=f&t=01sVM04yFvemuquH-1&scaling=min-zoom&content-scaling=fixed&page-id=76%3A2&starting-point-node-id=79%3A2
+
 
 ## Fitur Utama
 
