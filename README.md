@@ -20,10 +20,10 @@ TEAMTASK menjawabnya dengan satu platform terpusat. Detail lengkap ada di [PRD.m
 | No | Nama | Universitas | Peran |
 |----|------|-------------|------------------|
 | 1 | Moch Iqbal Dwi Ardiansyah | Politeknik Elektronika Negeri Surabaya | frontend specialist |
-| 2 | Zaky Daffa Fiddien | Universitas Bina Sarana Informatika |QA & Technical Writer: dhendy |
+| 2 | Zaky Daffa Fiddien | Universitas Bina Sarana Informatika |QA & Technical Writer |
 | 3 | Muhamad Adlis Fachril Husaini | Universitas Buana Perjuangan Karawang | frontend specialist |
 | 4 | Muhamad Andriyansa Ihram | Universitas Bina Sarana Informatika |  backend & devOps |
-| 5 | Muhamad Arifin | Universitas Bina Sarana Informatika | databse |
+| 5 | Muhamad Arifin | Universitas Bina Sarana Informatika | database |
 
 ## Desain (Figma)
 
