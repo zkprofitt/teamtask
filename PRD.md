@@ -26,7 +26,7 @@ Web app terpusat tempat pengguna membuat kelompok, membagikan tugas dengan penan
 
 ### 1.4 Target Persona
 
-**Eva Nur Alifah** — mahasiswa UNESA (Fakultas Ekonomi dan Bisnis) yang menjalankan proyek studi independen berkelompok.
+**mahasiswi (di samarkan)** — mahasiswi UNESA (Fakultas Ekonomi dan Bisnis) yang menjalankan proyek studi independen berkelompok.
 
 | | |
 |---|---|
@@ -164,4 +164,4 @@ Mode |	Dark mode (pada prototype) |	Seluruh aplikasi
 ## 7. Rencana Lanjutan
 
 - implementasi halaman dari desain Figma sesuai tabel bagian 3
-- Pasca-MVP: pengingat tenggat, komentar tugas, kalender, tampilan kanban.
+- Pasca-MVP: pengingat tenggat, komentar tugas, kalender, login menggunakan email.
