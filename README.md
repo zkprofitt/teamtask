@@ -82,10 +82,10 @@ cd teamtask
 
 **2. Salin aplikasi ke folder web server**
 
-Salin **isi** folder `src/` (bukan foldernya) ke `htdocs/teamtask/`, sehingga `index.php` berada langsung di `htdocs/teamtask/index.php`.
+Salin **isi** folder  ke `www/teamtask/`, sehingga `index.php` berada langsung di `www/teamtask/index.php`.
 
-- Windows: `C:\laragon\htdocs\teamtask\`
-- Linux: `/opt/lampp/htdocs/teamtask/` atau `/var/www/html/teamtask/`
+- Windows: `C:\laragon\www\teamtask\`
+- Linux: `/opt/lampp/www/teamtask/` atau `/var/www/html/teamtask/`
 
 **3. Nyalakan Laragon**
 
