@@ -70,7 +70,7 @@ Web app terpusat tempat pengguna membuat kelompok, membagikan tugas dengan penan
 ## 3. Feature Breakdown per Section Figma
 
 | # | Section Figma | Fitur dan komponen | Aturan dan validasi | Hak akses |
-|---|---|---|---|---|---|
+|---|---|---|---|---|
 | 01 | **Landing Page** | Hero, ringkasan fitur utama, cara kerja, tombol Masuk dan Mulai Sekarang | Ilustrasi di hero bukan data nyata | Publik |
 | 02 | **Login** | Input email dan kata sandi, tombol "Masuk ke TEAMTASK", tautan Daftar Sekarang |Pesan error bila kredensial salah; sesi dibuat saat berhasil | Publik |
 | 03 | **Registrasi** | Nama lengkap, NIM (opsional), email, kata sandi, konfirmasi | Kata sandi min. 8 karakter dan cocok dengan konfirmasi; email dan NIM harus unik; kata sandi di-hash `PASSWORD_DEFAULT` | Publik |

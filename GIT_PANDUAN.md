@@ -1,13 +1,8 @@
-# Panduan Git Tim — TEAMTASK (Modul 6)
+# Panduan Git Tim — TEAMTASK 
 
-Letakkan file ini di `docs/GIT_PANDUAN.md` pada repositori.
-
-## Pembagian Tugas yang Disarankan
-
-Setiap anggota **wajib punya minimal 1 branch, 1 commit, dan 1 Pull Request** agar nilai Git & PR Workflow (40%) aman.
-
+## Pembagian Tugas
 | Anggota | Peran | Pekerjaan |
-|---|---|---|---|
+|---|---|---|
 | Moch Iqbal Dwi Ardiansyah | README & PR Reviewer |  `README.md` (tim, peran, tautan Figma) |
 | Muhamad Adlis Fachril Husaini | PRD: Scope & User Flow |  PRD bagian 1 dan 2 |
 | Muhamad Andriyansa Ihram | PRD: Tech & Components | PRD bagian 3, 4, dan 5 |
