@@ -136,7 +136,8 @@ Database `taskmate_db`, 8 tabel, semuanya InnoDB dengan foreign key.
 
 Diambil dari tampilan high-fidelity. Verifikasi nilai pastinya langsung di Figma sebelum coding.
 
-Token |	Nilai (perkiraan) |	Pemakaian
+|Token |	Nilai (perkiraan) |	Pemakaian |
+|---|---|---|
 Latar utama |	Navy gelap (sekitar #0B1220) |	Background halaman
 Permukaan kartu |	Navy lebih terang (sekitar #111A2B) |	Kartu, sidebar
 Aksen utama |	Biru (sekitar #2563EB) |	Tombol utama, menu aktif, progres

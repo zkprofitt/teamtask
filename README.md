@@ -159,8 +159,8 @@ Delapan tabel: `users`, `student_groups`, `group_members`, `projects`, `tasks`, 
 
 
 # Cara Berkontribusi
-1.git clone repositori ini.
-2.Buat branch dari main, contoh docs/prd-scope atau feat/login-page.
-3.Commit dengan pesan yang jelas (lihat panduan Git).
-4.Push branch, buka Pull Request, minta review minimal 1 rekan.
-5.Merge ke main setelah disetujui. Jangan push langsung ke main.
+1. git clone repositori ini.
+2. Buat branch dari main, contoh docs/prd-scope atau feat/login-page.
+3. Commit dengan pesan yang jelas (lihat panduan Git).
+4. Push branch, buka Pull Request, minta review minimal 1 rekan.
+5. Merge ke main setelah disetujui. Jangan push langsung ke main.
