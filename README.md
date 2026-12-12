@@ -47,6 +47,56 @@ TEAMTASK menjawabnya dengan satu platform terpusat. Detail lengkap ada di [PRD.m
 - Status tugas **Selesai** hanya bisa dipilih jika berkas sudah diunggah.
 
 
+## Uji Coba untuk Mentor
+
+Mentor dapat mencoba aplikasi langsung di **https://teamtask.freedev.app/** tanpa instalasi apa pun.
+
+
+### Halaman dan fitur yang dapat dicoba
+
+| Halaman | Alamat | Yang dapat dicoba |
+|---|---|---|
+| Landing | `/` | Ringkasan fitur dan cara kerja; tombol Masuk dan Mulai Sekarang |
+| Registrasi | `/halaman/registrasi.php` | Membuat akun (nama, NIM opsional, email, kata sandi) |
+| Login | `/halaman/login.php` | Masuk dengan email dan kata sandi |
+| Dashboard | `/halaman/dashboard.php` | 4 kartu ringkasan, progres tiap kelompok, progres tugas pribadi, 8 tugas terdekat |
+| Kelompok | `/halaman/kelompok.php` | Membuat kelompok, bergabung dengan kode undangan, menyalin kode, melihat anggota, keluar dari kelompok, membubarkan kelompok (Ketua), memfilter/mencari kelompok menggunakan search bar |
+| Proyek | `/halaman/proyek.php` | Membuat, mengubah, dan menghapus proyek beserta tanggal mulai, tenggat, dan status, memfilter/mencari kelompok  |
+| Tugas Saya | `/halaman/tugas.php` | Memilih kelompok, membagikan tugas (Ketua), mengubah status, mengunggah dan mengganti berkas, mengunduh berkas, menghapus tugas (Ketua), mencari/memfilter tugas saya  |
+| Profil | `/halaman/profil.php` | Mengubah nama dan email, mengubah kata sandi, mengunggah foto profil, keluar akun |
+
+### Interaksi di sisi tampilan (UX STATE)
+
+- Sidebar yang dapat dibuka dan ditutup (menjadi overlay di layar ponsel).
+- Dropdown **Tugaskan kepada** terisi otomatis setelah proyek dipilih.
+- Tombol **Salin Kode** untuk kode undangan kelompok tulisan pada button nya berubah menjadi **disalin**.
+- Dialog konfirmasi (pop up) sebelum menghapus, keluar dari kelompok, membubarkan kelompok, dan keluar akun.
+- loading state ketika sedang login
+
+### Skenario validasi yang bisa dicoba
+
+| Form | Cara mencoba | Hasil yang diharapkan |
+|---|---|---|
+| Login | Isi email atau kata sandi yang salah | Pesan "Email atau password salah." |
+| Registrasi | Kata sandi kurang dari 8 karakter, konfirmasi tidak cocok, atau email/NIM yang sudah terdaftar | Pendaftaran ditolak dengan pesan error |
+| Gabung kelompok | Masukkan kode yang salah | Pesan "Kode undangan tidak ditemukan" |
+| Gabung kelompok | Masukkan kode kelompok yang sudah Anda ikuti | Pesan "Kamu sudah menjadi anggota kelompok tersebut." |
+| Buat proyek | Isi tenggat lebih awal dari tanggal mulai | Proyek ditolak |
+| Ubah status tugas | Pilih **Selesai** sebelum mengunggah berkas | Perubahan ditolak |
+| Unggah berkas | Pilih berkas lebih dari 50 MB atau format yang tidak didukung | Unggahan ditolak |
+| Profil | Foto selain JPG/PNG/WEBP atau lebih dari 2 MB; kata sandi lama salah; kata sandi baru kurang dari 8 karakter | Perubahan ditolak dengan pesan error |
+
+### Menguji perbedaan peran
+
+Masuk bergantian sebagai Ketua dan Anggota (gunakan dua browser, atau satu jendela biasa dan satu incognito), lalu bandingkan:
+
+1. Hanya **Ketua** yang melihat form **Bagikan Tugas** dan tombol **Hapus** tugas; hanya Ketua yang melihat tombol **Bubarkan Kelompok**.
+2. **Anggota** hanya melihat tugas yang ditugaskan kepadanya, dan hanya penanggung jawab yang dapat mengunggah berkas serta mengubah status tugas itu.
+3. **Ketua** dapat mengunduh berkas pengumpulan semua anggota.
+
+Alur lengkap dari nol ada di bagian [Mencoba alur utama](#mencoba-alur-utama).
+
+
 
 ## Teknologi
 
@@ -56,6 +106,18 @@ TEAMTASK menjawabnya dengan satu platform terpusat. Detail lengkap ada di [PRD.m
 | Database | MySQL 8 (utf8mb4), nama database `taskmate_db` |
 | Frontend | HTML, CSS buatan sendiri (`assets/css/style.css` dan CSS per halaman), JavaScript vanilla |
 | Server lokal | Apache + MySQL (mis. laragon), ekstensi PHP `pdo_mysql` dan `fileinfo` aktif |
+
+
+
+## Sumber Data dan Layanan Form
+
+| Aspek | Yang dipakai |
+|---|---|
+| Sumber data | Database MySQL `taskmate_db` (8 tabel), diakses lewat PDO dengan prepared statements |
+| Pemrosesan form | Form HTML dikirim dengan metode POST ke skrip PHP pada halaman yang sama; validasi dilakukan di sisi server, lalu data disimpan ke MySQL |
+| Layanan pihak ketiga | Tidak ada (tanpa Formspree, MockAPI, atau layanan email) |
+| Berkas unggahan | Disimpan di folder `uploads/` pada server, di luar Git; diunduh lewat PHP dengan pemeriksaan hak akses |
+| Kata sandi | Disimpan dalam bentuk hash (`password_hash`) |
 
 ## Menjalankan di Lokal
 
@@ -164,3 +226,6 @@ Delapan tabel: `users`, `student_groups`, `group_members`, `projects`, `tasks`, 
 3. Commit dengan pesan yang jelas (lihat panduan Git).
 4. Push branch, buka Pull Request, minta review minimal 1 rekan.
 5. Merge ke main setelah disetujui. Jangan push langsung ke main.
+
+
+
