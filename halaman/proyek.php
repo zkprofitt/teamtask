@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -20,8 +21,9 @@ function labelStatusProyek(string $status): string
 {
     return match ($status) {
         'selesai' => 'Selesai',
-        'berjalan' => 'Sedang Berjalan',
-        default => 'Perencanaan'
+        'berjalan' => 'Sedang Dikerjakan',
+        'perencanaan' => 'Belum Dikerjakan',
+        default => 'Belum Dikerjakan'
     };
 }
 
@@ -30,6 +32,7 @@ function kelasStatusProyek(string $status): string
     return match ($status) {
         'selesai' => 'status-selesai',
         'berjalan' => 'status-proses',
+        'perencanaan' => 'status-belum',
         default => 'status-belum'
     };
 }
@@ -72,9 +75,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $deskripsi = trim($_POST['deskripsi'] ?? '');
         $tanggal_mulai = trim($_POST['tanggal_mulai'] ?? '');
         $tenggat_waktu = trim($_POST['tenggat_waktu'] ?? '');
+
+        // Status disesuaikan dengan ENUM database.
         $status = $_POST['status'] ?? 'perencanaan';
 
-        // Status harus sesuai dengan ENUM di database.
         $status_valid = [
             'perencanaan',
             'berjalan',
@@ -112,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             try {
                 if ($project_id > 0) {
-                    // Pastikan proyek bisa diakses pengguna.
+                    // Pastikan proyek memang berada di kelompok yang diikuti.
                     $cek = $koneksi->prepare(
                         'SELECT p.id
                          FROM projects p
@@ -150,7 +154,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         exit;
                     }
                 } else {
-                    // Membuat proyek baru.
                     $stmt = $koneksi->prepare(
                         'INSERT INTO projects
                          (group_id, nama_proyek, deskripsi,
@@ -171,16 +174,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     header('Location: proyek.php?pesan=tambah');
                     exit;
                 }
-            } catch (PDOException $e) {
-                die(
-                    '<pre>Gagal menyimpan proyek: '
-                    . htmlspecialchars(
-                        $e->getMessage(),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    )
-                    . '</pre>'
-                );
+            } catch (PDOException $err) {
+                die('<pre>Gagal menyimpan proyek: '
+                    . htmlspecialchars($err->getMessage(), ENT_QUOTES, 'UTF-8')
+                    . '</pre>');
             }
         }
     } elseif ($aksi === 'hapus') {
@@ -275,7 +272,6 @@ foreach ($daftar_proyek as $proyek) {
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 
@@ -439,6 +435,50 @@ foreach ($daftar_proyek as $proyek) {
             color: var(--teks-redup);
         }
 
+        /* Search bar proyek */
+        .proyek-pencarian {
+            position: relative;
+            width: min(100%, 360px);
+            margin: 0 24px 18px;
+        }
+
+        .proyek-pencarian input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px 12px 40px;
+            border: 1px solid var(--garis);
+            border-radius: 9px;
+            background: var(--latar, #fff);
+            color: var(--teks);
+            font: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .proyek-pencarian input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px #3b82f620;
+        }
+
+        .proyek-pencarian::before {
+            content: '⌕';
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--teks-redup);
+            font-size: 21px;
+            pointer-events: none;
+        }
+
+        .proyek-hasil-pencarian {
+            display: none;
+            padding: 22px 20px;
+            color: var(--teks-redup);
+            text-align: center;
+            font-size: 13px;
+        }
+
         .proyek-table-wrap {
             width: 100%;
             overflow-x: auto;
@@ -583,6 +623,11 @@ foreach ($daftar_proyek as $proyek) {
                 padding: 18px;
             }
 
+            .proyek-pencarian {
+                width: auto;
+                margin: 0 18px 16px;
+            }
+
             .proyek-table-wrap th,
             .proyek-table-wrap td {
                 padding: 12px;
@@ -597,6 +642,118 @@ foreach ($daftar_proyek as $proyek) {
             .proyek-aksi button {
                 width: 100%;
                 box-sizing: border-box;
+            }
+        }
+
+        /* Popup konfirmasi hapus proyek */
+        .modal-hapus-proyek {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(2, 6, 23, .72);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-hapus-proyek.aktif {
+            display: flex;
+        }
+
+        .modal-hapus-proyek-konten {
+            width: min(100%, 420px);
+            padding: 28px;
+            border: 1px solid var(--garis);
+            border-radius: 18px;
+            background: var(--card, #142033);
+            color: var(--teks, #f8fafc);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .4);
+            text-align: center;
+            animation: modalProyekMasuk .18s ease-out;
+        }
+
+        @keyframes modalProyekMasuk {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-hapus-proyek-ikon {
+            display: grid;
+            place-items: center;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 16px;
+            border-radius: 16px;
+            color: #f87171;
+            background: rgba(239, 68, 68, .13);
+            font-size: 27px;
+        }
+
+        .modal-hapus-proyek h3 {
+            margin: 0 0 9px;
+            font-size: 19px;
+        }
+
+        .modal-hapus-proyek p {
+            margin: 0;
+            color: var(--teks-redup, #94a3b8);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .modal-hapus-proyek-aksi {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .modal-hapus-proyek-aksi button {
+            min-width: 112px;
+            padding: 11px 16px;
+            border: 1px solid var(--garis);
+            border-radius: 9px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .modal-proyek-batal {
+            color: var(--teks);
+            background: transparent;
+        }
+
+        .modal-proyek-konfirmasi {
+            color: #fff;
+            border-color: #dc2626 !important;
+            background: #dc2626;
+        }
+
+        .modal-proyek-konfirmasi:hover {
+            background: #b91c1c;
+        }
+
+        @media (max-width: 480px) {
+            .modal-hapus-proyek-konten {
+                padding: 24px 19px;
+            }
+
+            .modal-hapus-proyek-aksi {
+                flex-direction: column-reverse;
+            }
+
+            .modal-hapus-proyek-aksi button {
+                width: 100%;
             }
         }
     </style>
@@ -814,8 +971,8 @@ foreach ($daftar_proyek as $proyek) {
                                     $status_sekarang = $data_edit['status'] ?? 'perencanaan';
 
                                     $pilihan_status = [
-                                        'perencanaan' => 'Perencanaan',
-                                        'berjalan' => 'Sedang Berjalan',
+                                        'perencanaan' => 'Belum Dikerjakan',
+                                        'berjalan' => 'Sedang Dikerjakan',
                                         'selesai' => 'Selesai'
                                     ];
 
@@ -854,6 +1011,15 @@ foreach ($daftar_proyek as $proyek) {
                     </div>
 
                     <?php if (count($daftar_proyek) > 0): ?>
+                        <div class="proyek-pencarian">
+                            <input
+                                type="search"
+                                id="cariProyek"
+                                placeholder="Cari nama proyek, kelompok, status, atau pembuat..."
+                                autocomplete="off"
+                                aria-label="Cari proyek">
+                        </div>
+
                         <div class="proyek-table-wrap">
                             <table>
                                 <thead>
@@ -869,7 +1035,19 @@ foreach ($daftar_proyek as $proyek) {
 
                                 <tbody>
                                     <?php foreach ($daftar_proyek as $proyek): ?>
-                                        <tr>
+                                        <?php
+                                        $teks_pencarian = implode(' ', [
+                                            $proyek['nama_proyek'] ?? '',
+                                            $proyek['deskripsi'] ?? '',
+                                            $proyek['nama_kelompok'] ?? '',
+                                            labelStatusProyek($proyek['status'] ?? ''),
+                                            $proyek['nama_pembuat'] ?? '-',
+                                            !empty($proyek['tenggat_waktu'])
+                                                ? date('d/m/Y', strtotime($proyek['tenggat_waktu']))
+                                                : 'Belum ditentukan'
+                                        ]);
+                                        ?>
+                                        <tr data-search="<?= e($teks_pencarian) ?>">
                                             <td>
                                                 <div class="proyek-nama">
                                                     <strong><?= e($proyek['nama_proyek']) ?></strong>
@@ -907,7 +1085,7 @@ foreach ($daftar_proyek as $proyek) {
                                                     <form
                                                         action="proyek.php"
                                                         method="POST"
-                                                        onsubmit="return confirm('Yakin ingin menghapus proyek ini?');">
+                                                        class="form-hapus-proyek">
                                                         <input type="hidden" name="aksi" value="hapus">
                                                         <input
                                                             type="hidden"
@@ -921,6 +1099,10 @@ foreach ($daftar_proyek as $proyek) {
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
+
+                            <div class="proyek-hasil-pencarian" id="proyekTidakDitemukan">
+                                Proyek yang kamu cari tidak ditemukan.
+                            </div>
                         </div>
                     <?php else: ?>
                         <div class="proyek-kosong">
@@ -935,7 +1117,123 @@ foreach ($daftar_proyek as $proyek) {
         </main>
     </div>
 
+    <div class="modal-hapus-proyek" id="modalHapusProyek" aria-hidden="true">
+        <div
+            class="modal-hapus-proyek-konten"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="judulModalHapusProyek">
+
+            <div class="modal-hapus-proyek-ikon" aria-hidden="true">⌫</div>
+
+            <h3 id="judulModalHapusProyek">Hapus Proyek?</h3>
+
+            <p>
+                Yakin ingin menghapus proyek ini?
+                Tindakan ini tidak dapat dibatalkan.
+            </p>
+
+            <div class="modal-hapus-proyek-aksi">
+                <button
+                    type="button"
+                    class="modal-proyek-batal"
+                    id="batalHapusProyek">
+                    Batal
+                </button>
+
+                <button
+                    type="button"
+                    class="modal-proyek-konfirmasi"
+                    id="konfirmasiHapusProyek">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        (() => {
+            // Pencarian proyek secara langsung tanpa memuat ulang halaman.
+            const inputCari = document.getElementById('cariProyek');
+            const barisProyek = document.querySelectorAll('.proyek-table-wrap tbody tr[data-search]');
+            const pesanKosong = document.getElementById('proyekTidakDitemukan');
+
+            inputCari?.addEventListener('input', () => {
+                const kataKunci = inputCari.value.trim().toLocaleLowerCase('id-ID');
+                let jumlahTampil = 0;
+
+                barisProyek.forEach(baris => {
+                    const teks = (baris.dataset.search || '').toLocaleLowerCase('id-ID');
+                    const cocok = teks.includes(kataKunci);
+
+                    baris.style.display = cocok ? '' : 'none';
+
+                    if (cocok) {
+                        jumlahTampil++;
+                    }
+                });
+
+                if (pesanKosong) {
+                    pesanKosong.style.display = jumlahTampil === 0 ? 'block' : 'none';
+                }
+            });
+        })();
+
+        (() => {
+            // Konfirmasi hapus proyek menggunakan popup custom.
+            const modalHapus = document.getElementById('modalHapusProyek');
+            const tombolBatalHapus = document.getElementById('batalHapusProyek');
+            const tombolKonfirmasiHapus = document.getElementById('konfirmasiHapusProyek');
+
+            let formYangAkanDihapus = null;
+
+            function tutupModalHapus() {
+                if (!modalHapus) return;
+
+                modalHapus.classList.remove('aktif');
+                modalHapus.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                formYangAkanDihapus = null;
+            }
+
+            document.querySelectorAll('.form-hapus-proyek').forEach(form => {
+                form.addEventListener('submit', event => {
+                    event.preventDefault();
+
+                    formYangAkanDihapus = form;
+
+                    modalHapus.classList.add('aktif');
+                    modalHapus.setAttribute('aria-hidden', 'false');
+
+                    document.body.style.overflow = 'hidden';
+                    tombolBatalHapus.focus();
+                });
+            });
+
+            tombolBatalHapus?.addEventListener('click', tutupModalHapus);
+
+            tombolKonfirmasiHapus?.addEventListener('click', () => {
+                if (formYangAkanDihapus) {
+                    formYangAkanDihapus.submit();
+                }
+            });
+
+            modalHapus?.addEventListener('click', event => {
+                if (event.target === modalHapus) {
+                    tutupModalHapus();
+                }
+            });
+
+            document.addEventListener('keydown', event => {
+                if (
+                    event.key === 'Escape' &&
+                    modalHapus?.classList.contains('aktif')
+                ) {
+                    tutupModalHapus();
+                }
+            });
+        })();
+
         (() => {
             const sidebar = document.getElementById('sidebar');
             const tombol = document.getElementById('sidebarToggle');
@@ -957,6 +1255,7 @@ foreach ($daftar_proyek as $proyek) {
                 document.body.classList.toggle('sidebar-open', overlayAktif);
 
                 tombol.setAttribute('aria-expanded', String(buka));
+
                 tombol.setAttribute(
                     'aria-label',
                     buka ? 'Tutup sidebar' : 'Buka sidebar'
