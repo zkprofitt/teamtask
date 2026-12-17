@@ -1435,6 +1435,44 @@ foreach ($daftar_tugas as $tugas) {
             filter: brightness(.95)
         }
 
+        .kelompok-filter-tools {
+            display: grid;
+            grid-template-columns: minmax(220px, 1fr) minmax(190px, 240px);
+            gap: 12px;
+            margin: 0 0 12px;
+        }
+
+        .kelompok-search-wrap input,
+        .kelompok-filter-tools select {
+            width: 100%;
+            min-height: 46px;
+            box-sizing: border-box;
+            padding: 11px 14px;
+            border: 1px solid var(--garis);
+            border-radius: 10px;
+            background: var(--kartu, #151f30);
+            color: inherit;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .kelompok-search-wrap input:focus,
+        .kelompok-filter-tools select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px #3b82f620;
+        }
+
+        .kelompok-filter-info {
+            margin: 0 0 14px;
+            color: var(--teks-redup);
+            font-size: 12px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
         @media(max-width:1050px) {
             .tugas-grid {
                 grid-template-columns: 1fr
@@ -1449,6 +1487,10 @@ foreach ($daftar_tugas as $tugas) {
 
             .tugas-daftar-heading {
                 padding: 18px
+            }
+
+            .kelompok-filter-tools {
+                grid-template-columns: 1fr;
             }
 
             .tugas-table-wrap th,
@@ -1538,7 +1580,24 @@ foreach ($daftar_tugas as $tugas) {
                 <?php endif; ?>
 
                 <?php if ($kelompok_id === 0): ?>
-                    <section class="kelompok-kartu-grid">
+                    <?php if (count($daftar_kelompok) > 0): ?>
+                        <div class="kelompok-filter-tools">
+                            <div class="kelompok-search-wrap">
+                                <input
+                                    type="search"
+                                    id="cariNamaKelompok"
+                                    placeholder="Cari nama kelompok..."
+                                    aria-label="Cari berdasarkan nama kelompok">
+                            </div>
+                            <select id="filterProgresKelompok" aria-label="Filter progres kelompok">
+                                <option value="semua">Semua Progres</option>
+                                <option value="selesai">Progres 100%</option>
+                                <option value="belum">Belum 100%</option>
+                            </select>
+                        </div>
+                        <div class="kelompok-filter-info" id="jumlahKelompokHasil" aria-live="polite"></div>
+                    <?php endif; ?>
+                    <section class="kelompok-kartu-grid" id="daftarKartuKelompok">
                         <?php if (count($daftar_kelompok) > 0): ?>
                             <?php foreach ($daftar_kelompok as $kelompok): ?>
                                 <?php
@@ -1546,7 +1605,10 @@ foreach ($daftar_tugas as $tugas) {
                                 $selesaiKelompok = (int) $kelompok['tugas_selesai'];
                                 $progresKelompok = $totalKelompok > 0 ? (int) round(($selesaiKelompok / $totalKelompok) * 100) : 0;
                                 ?>
-                                <article class="kelompok-kartu">
+                                <article
+                                    class="kelompok-kartu"
+                                    data-progres="<?= $progresKelompok === 100 ? 'selesai' : 'belum' ?>"
+                                    data-search="<?= e($kelompok['nama_kelompok']) ?>">
                                     <div>
                                         <h2><?= e($kelompok['nama_kelompok']) ?></h2>
                                         <div class="peran"><?= $kelompok['peran'] === 'ketua' ? 'Ketua Kelompok' : 'Anggota Kelompok' ?></div>
@@ -1558,6 +1620,10 @@ foreach ($daftar_tugas as $tugas) {
                                     <a class="btn btn-primary" href="tugas.php?kelompok=<?= (int) $kelompok['id'] ?>">Masuk</a>
                                 </article>
                             <?php endforeach; ?>
+                            <div class="card tugas-kosong" id="kelompokTidakDitemukan" hidden>
+                                <strong>Kelompok tidak ditemukan</strong>
+                                <p>Tidak ada kelompok yang memiliki judul tugas sesuai pencarian atau filter progres.</p>
+                            </div>
                         <?php else: ?>
                             <div class="card tugas-kosong"><strong>Lo belum tergabung dalam kelompok</strong>
                                 <p>Buat kelompok baru atau gabung kelompok terlebih dahulu.</p><a href="kelompok.php" class="btn btn-primary">Buka Kelompok</a>
@@ -1841,6 +1907,10 @@ foreach ($daftar_tugas as $tugas) {
                                         </tbody>
                                     </table>
                                 </div>
+                                <div class="tugas-kosong" id="tugasTidakDitemukan" hidden>
+                                    <strong>Tugas tidak ditemukan</strong>
+                                    <p>Coba ubah kata pencarian atau pilihan filter status.</p>
+                                </div>
                             <?php else: ?>
                                 <div class="tugas-kosong">
                                     <strong>Belum ada tugas</strong>
@@ -1952,6 +2022,45 @@ foreach ($daftar_tugas as $tugas) {
 
                 pilihProyek.addEventListener('change', muatAnggota);
                 muatAnggota();
+            }
+
+            // Pencarian judul tugas dan filter progres pada kartu kelompok.
+            const cariNamaKelompok = document.getElementById('cariNamaKelompok');
+            const filterProgresKelompok = document.getElementById('filterProgresKelompok');
+            const kartuKelompok = Array.from(document.querySelectorAll('#daftarKartuKelompok .kelompok-kartu'));
+            const kelompokTidakDitemukan = document.getElementById('kelompokTidakDitemukan');
+            const jumlahKelompokHasil = document.getElementById('jumlahKelompokHasil');
+
+            if (cariNamaKelompok && filterProgresKelompok) {
+                function terapkanFilterKelompok() {
+                    const kataKunci = cariNamaKelompok.value.trim().toLocaleLowerCase('id-ID');
+                    const progresDipilih = filterProgresKelompok.value;
+                    let jumlahTerlihat = 0;
+
+                    kartuKelompok.forEach(kartu => {
+                        const namaKelompok = (kartu.dataset.search || '').toLocaleLowerCase('id-ID');
+                        const progres = kartu.dataset.progres || 'belum';
+                        const cocokNamaKelompok = kataKunci === '' || namaKelompok.includes(kataKunci);
+                        const cocokProgres = progresDipilih === 'semua' || progres === progresDipilih;
+                        const tampilkan = cocokNamaKelompok && cocokProgres;
+
+                        kartu.hidden = !tampilkan;
+                        if (tampilkan) jumlahTerlihat++;
+                    });
+
+                    if (kelompokTidakDitemukan) {
+                        kelompokTidakDitemukan.hidden = jumlahTerlihat !== 0;
+                    }
+
+                    if (jumlahKelompokHasil) {
+                        jumlahKelompokHasil.textContent =
+                            'Menampilkan ' + jumlahTerlihat + ' dari ' + kartuKelompok.length + ' kelompok';
+                    }
+                }
+
+                cariNamaKelompok.addEventListener('input', terapkanFilterKelompok);
+                filterProgresKelompok.addEventListener('change', terapkanFilterKelompok);
+                terapkanFilterKelompok();
             }
 
             // Cegah pengguna mengirim berkas di atas 50 MB dari browser.

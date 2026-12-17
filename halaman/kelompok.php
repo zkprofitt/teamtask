@@ -67,7 +67,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $group_id = (int) $koneksi->lastInsertId();
 
-            // Pembuat kelompok otomatis menjadi ketua.
             $stmt = $koneksi->prepare(
                 'INSERT INTO group_members
                     (group_id, user_id, peran)
@@ -142,14 +141,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | KELUAR DARI KELOMPOK
-        |--------------------------------------------------------------------------
-        | Anggota biasa: hanya keanggotaannya yang dihapus.
-        | Ketua: kelompok langsung dibubarkan saat ketua keluar.
-        */
-
         if ($aksi === 'keluar_kelompok') {
             $group_id = (int) ($_POST['group_id'] ?? 0);
 
@@ -159,7 +150,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $koneksi->beginTransaction();
 
-            // Pastikan pengguna benar-benar anggota kelompok.
             $stmt = $koneksi->prepare(
                 'SELECT sg.id, sg.nama_kelompok, gm.peran
                  FROM student_groups sg
@@ -182,12 +172,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $nama_kelompok_keluar = $kelompokKeluar['nama_kelompok'];
 
             if ($kelompokKeluar['peran'] === 'ketua') {
-                /*
-                 * Hapus kelompok.
-                 * ON DELETE CASCADE akan menghapus keanggotaan,
-                 * proyek, tugas, komentar, berkas, dan pengumpulan
-                 * tugas yang terkait di database.
-                 */
                 $stmt = $koneksi->prepare(
                     'DELETE FROM student_groups WHERE id = ?'
                 );
@@ -200,7 +184,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'Seluruh anggota telah dikeluarkan dari kelompok.'
                 ];
             } else {
-                // Anggota biasa hanya keluar dari kelompok tersebut.
                 $stmt = $koneksi->prepare(
                     'DELETE FROM group_members
                      WHERE group_id = ?
@@ -238,7 +221,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Tampilkan pesan setelah pengalihan halaman.
 if (isset($_SESSION['flash_kelompok'])) {
     $flash = $_SESSION['flash_kelompok'];
     $pesan = $flash['pesan'];
@@ -297,14 +279,187 @@ foreach ($daftar_kelompok as $kelompok) {
 
 $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelompok | TEAMTASK</title>
+
     <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        /* SEARCH BAR */
+        .search-group {
+            position: relative;
+            margin: 18px 0 20px;
+        }
+
+        .search-group input {
+            width: 100%;
+            padding: 14px 16px 14px 45px;
+            border: 1px solid #29374d;
+            border-radius: 10px;
+            background: #111c2e;
+            color: #f1f5f9;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .search-group input:focus {
+            border-color: #3b82f6;
+        }
+
+        .search-group input::placeholder {
+            color: #94a3b8;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+            font-size: 20px;
+        }
+
+        .group-card.hidden {
+            display: none;
+        }
+
+        .empty-search {
+            display: none;
+            padding: 25px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        /* POPUP KONFIRMASI */
+        .popup-overlay-kelompok {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, .7);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            transition: .25s ease;
+        }
+
+        .popup-overlay-kelompok.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup-box-kelompok {
+            width: 100%;
+            max-width: 420px;
+            padding: 30px;
+            border: 1px solid #29374d;
+            border-radius: 16px;
+            background: #111c2e;
+            text-align: center;
+            transform: translateY(15px) scale(.97);
+            transition: .25s ease;
+        }
+
+        .popup-overlay-kelompok.active .popup-box-kelompok {
+            transform: translateY(0) scale(1);
+        }
+
+        .popup-icon-kelompok {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: rgba(255, 193, 7, .12);
+            border: 1px solid rgba(255, 193, 7, .3);
+            color: #ffc107;
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .popup-box-kelompok h3 {
+            color: #f1f5f9;
+            font-size: 20px;
+            margin: 0 0 10px;
+        }
+
+        .popup-box-kelompok p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0 0 25px;
+        }
+
+        .popup-actions-kelompok {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .popup-actions-kelompok button {
+            padding: 11px 20px;
+            border-radius: 9px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .popup-btn-batal {
+            background: #263449;
+            color: #e2e8f0;
+            border: 1px solid #3b4b63;
+        }
+
+        .popup-btn-batal:hover {
+            background: #34445b;
+        }
+
+        .popup-btn-konfirmasi {
+            background: #2563eb;
+            color: white;
+            border: 1px solid #2563eb;
+        }
+
+        .popup-btn-konfirmasi:hover {
+            background: #1d4ed8;
+        }
+
+        .popup-btn-konfirmasi.danger {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .popup-btn-konfirmasi.danger:hover {
+            background: #b91c1c;
+        }
+
+        @media (max-width: 480px) {
+            .popup-box-kelompok {
+                padding: 24px 18px;
+            }
+
+            .popup-actions-kelompok {
+                flex-direction: column-reverse;
+            }
+
+            .popup-actions-kelompok button {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
+
 <body>
 <div class="app-layout" id="appLayout">
 
@@ -403,7 +558,10 @@ $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
                 </article>
             </section>
 
-            <section class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));">
+            <section
+                class="stats-grid"
+                style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));"
+            >
                 <article class="card">
                     <h2 class="card-title">Buat Kelompok Baru</h2>
                     <p class="text-muted">
@@ -411,11 +569,7 @@ $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
                     </p>
 
                     <form method="POST">
-                        <input
-                            type="hidden"
-                            name="aksi"
-                            value="buat_kelompok"
-                        >
+                        <input type="hidden" name="aksi" value="buat_kelompok">
 
                         <div class="form-group">
                             <label for="nama_kelompok">Nama kelompok</label>
@@ -439,10 +593,7 @@ $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
                             ></textarea>
                         </div>
 
-                        <button
-                            type="submit"
-                            class="btn btn-primary"
-                        >
+                        <button type="submit" class="btn btn-primary">
                             Buat Kelompok
                         </button>
                     </form>
@@ -455,11 +606,7 @@ $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
                     </p>
 
                     <form method="POST">
-                        <input
-                            type="hidden"
-                            name="aksi"
-                            value="gabung_kelompok"
-                        >
+                        <input type="hidden" name="aksi" value="gabung_kelompok">
 
                         <div class="form-group">
                             <label for="kode_undangan">Kode undangan</label>
@@ -474,10 +621,7 @@ $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
                             >
                         </div>
 
-                        <button
-                            type="submit"
-                            class="btn btn-primary"
-                        >
+                        <button type="submit" class="btn btn-primary">
                             Gabung Kelompok
                         </button>
                     </form>
@@ -488,6 +632,7 @@ $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
                 <h2>Daftar Kelompok</h2>
 
                 <?php if (count($daftar_kelompok) === 0): ?>
+
                     <article class="card">
                         <p><strong>Kamu belum memiliki kelompok.</strong></p>
                         <p class="text-muted" style="margin-bottom:0">
@@ -495,10 +640,35 @@ $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
                             untuk mulai bekerja bersama temanmu.
                         </p>
                     </article>
+
                 <?php else: ?>
 
+                    <!-- SEARCH BAR -->
+                    <div class="search-group">
+                        <span class="search-icon">⌕</span>
+                        <input
+                            type="search"
+                            id="searchKelompok"
+                            placeholder="Cari nama kelompok, deskripsi, atau kode undangan..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div id="emptySearch" class="card empty-search">
+                        Kelompok yang kamu cari tidak ditemukan.
+                    </div>
+
                     <?php foreach ($daftar_kelompok as $kelompok): ?>
-                        <article class="card" style="margin-bottom:20px">
+
+                        <article
+                            class="card group-card"
+                            style="margin-bottom:20px"
+                            data-search="<?= h(
+                                $kelompok['nama_kelompok'] . ' ' .
+                                ($kelompok['deskripsi'] ?? '') . ' ' .
+                                $kelompok['kode_undangan']
+                            ) ?>"
+                        >
                             <h3>
                                 <?= h($kelompok['nama_kelompok']) ?>
                             </h3>
@@ -521,7 +691,13 @@ $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
                                 <button
                                     type="button"
                                     class="btn btn-secondary"
-                                    onclick="salinKode('<?= h($kelompok['kode_undangan']) ?>')"
+                                    onclick="salinKode(<?= h(json_encode(
+                                        $kelompok['kode_undangan'],
+                                        JSON_HEX_TAG |
+                                        JSON_HEX_APOS |
+                                        JSON_HEX_QUOT |
+                                        JSON_HEX_AMP
+                                    )) ?>)"
                                 >
                                     Salin Kode
                                 </button>
@@ -551,6 +727,7 @@ $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
                                             <th>Peran</th>
                                         </tr>
                                     </thead>
+
                                     <tbody>
                                         <?php foreach (
                                             $anggota_kelompok[$kelompok['id']] ?? []
@@ -566,47 +743,37 @@ $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
                                 </table>
                             </div>
 
+                            <!-- FORM KELUAR / BUBARKAN -->
                             <form
-                                    method="POST"
-                                    style="margin-top:20px"
-                                    onsubmit="return confirm(
-                                        <?= json_encode(
-                                            $kelompok['peran'] === 'ketua'
-                                                ? 'Kamu adalah ketua kelompok. Jika keluar, kelompok "' .
-                                                    $kelompok['nama_kelompok'] .
-                                                    '" akan dibubarkan dan seluruh data proyek serta tugas terkait di database akan dihapus. Anggota lain juga akan dikeluarkan. Lanjutkan?'
-                                                : 'Yakin ingin keluar dari kelompok "' .
-                                                    $kelompok['nama_kelompok'] .
-                                                    '"? Kelompok dan data tugas anggota lain akan tetap ada.',
-                                            JSON_HEX_TAG |
-                                            JSON_HEX_APOS |
-                                            JSON_HEX_QUOT |
-                                            JSON_HEX_AMP
-                                        ) ?>
-                                    );"
+                                method="POST"
+                                class="form-aksi-kelompok"
+                                style="margin-top:20px"
+                                data-peran="<?= h($kelompok['peran']) ?>"
+                                data-nama="<?= h($kelompok['nama_kelompok']) ?>"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="aksi"
+                                    value="keluar_kelompok"
                                 >
-                                    <input
-                                        type="hidden"
-                                        name="aksi"
-                                        value="keluar_kelompok"
-                                    >
 
-                                    <input
-                                        type="hidden"
-                                        name="group_id"
-                                        value="<?= (int) $kelompok['id'] ?>"
-                                    >
+                                <input
+                                    type="hidden"
+                                    name="group_id"
+                                    value="<?= (int) $kelompok['id'] ?>"
+                                >
 
-                                    <button
-                                        type="submit"
-                                        class="btn btn-secondary"
-                                    >
-                                        <?= $kelompok['peran'] === 'ketua'
-                                            ? 'Bubarkan Kelompok'
-                                            : 'Keluar dari Kelompok' ?>
-                                    </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary tombol-keluar"
+                                >
+                                    <?= $kelompok['peran'] === 'ketua'
+                                        ? 'Bubarkan Kelompok'
+                                        : 'Keluar dari Kelompok' ?>
+                                </button>
                             </form>
                         </article>
+
                     <?php endforeach; ?>
 
                 <?php endif; ?>
@@ -615,17 +782,175 @@ $nama = $_SESSION['nama_lengkap'] ?? 'Mahasiswa';
     </main>
 </div>
 
+<!-- POPUP KONFIRMASI -->
+<div
+    id="popupKelompok"
+    class="popup-overlay-kelompok"
+    aria-hidden="true"
+>
+    <div
+        class="popup-box-kelompok"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="popupJudulKelompok"
+    >
+        <div class="popup-icon-kelompok" id="popupIconKelompok">
+            !
+        </div>
+
+        <h3 id="popupJudulKelompok">Konfirmasi Tindakan</h3>
+
+        <p id="popupPesanKelompok">
+            Apakah kamu yakin ingin melanjutkan?
+        </p>
+
+        <div class="popup-actions-kelompok">
+            <button
+                type="button"
+                class="popup-btn-batal"
+                id="popupBatal"
+            >
+                Batal
+            </button>
+
+            <button
+                type="button"
+                class="popup-btn-konfirmasi"
+                id="popupTombolKonfirmasi"
+            >
+                Ya, Lanjutkan
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
+/* SALIN KODE UNDANGAN */
 function salinKode(kode) {
     if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(kode)
-            .then(() => alert('Kode undangan berhasil disalin: ' + kode))
-            .catch(() => prompt('Salin kode undangan ini:', kode));
+            .then(() => {
+                const tombol = document.activeElement;
+
+                if (tombol && tombol.tagName === 'BUTTON') {
+                    const teksAwal = tombol.textContent;
+                    tombol.textContent = 'Tersalin!';
+
+                    setTimeout(() => {
+                        tombol.textContent = teksAwal;
+                    }, 1500);
+                }
+            })
+            .catch(() => {
+                prompt('Salin kode undangan ini:', kode);
+            });
     } else {
         prompt('Salin kode undangan ini:', kode);
     }
 }
 
+/* PENCARIAN KELOMPOK */
+const searchKelompok = document.getElementById('searchKelompok');
+
+if (searchKelompok) {
+    searchKelompok.addEventListener('input', function () {
+        const keyword = this.value.toLowerCase().trim();
+        const cards = document.querySelectorAll('.group-card');
+        const emptySearch = document.getElementById('emptySearch');
+
+        let jumlahTampil = 0;
+
+        cards.forEach(card => {
+            const data = (card.dataset.search || '').toLowerCase();
+            const cocok = data.includes(keyword);
+
+            card.classList.toggle('hidden', !cocok);
+
+            if (cocok) {
+                jumlahTampil++;
+            }
+        });
+
+        if (emptySearch) {
+            emptySearch.style.display =
+                jumlahTampil === 0 ? 'block' : 'none';
+        }
+    });
+}
+
+/* POPUP KONFIRMASI KELOMPOK */
+const popupKelompok = document.getElementById('popupKelompok');
+const popupJudul = document.getElementById('popupJudulKelompok');
+const popupPesan = document.getElementById('popupPesanKelompok');
+const popupIcon = document.getElementById('popupIconKelompok');
+const popupBatal = document.getElementById('popupBatal');
+const popupTombolKonfirmasi = document.getElementById('popupTombolKonfirmasi');
+
+let formKelompokAktif = null;
+
+document.querySelectorAll('.tombol-keluar').forEach(button => {
+    button.addEventListener('click', function () {
+        formKelompokAktif = this.closest('form');
+
+        if (!formKelompokAktif) return;
+
+        const peran = formKelompokAktif.dataset.peran;
+        const nama = formKelompokAktif.dataset.nama;
+        const isKetua = peran === 'ketua';
+
+        popupJudul.textContent = isKetua
+            ? 'Bubarkan Kelompok?'
+            : 'Keluar dari Kelompok?';
+
+        popupIcon.textContent = isKetua ? '!' : '?';
+
+        popupPesan.textContent = isKetua
+            ? `Kamu adalah ketua kelompok "${nama}". Jika kelompok dibubarkan, seluruh anggota akan dikeluarkan dan data proyek serta tugas terkait akan dihapus dari database. Tindakan ini tidak dapat dibatalkan.`
+            : `Yakin ingin keluar dari kelompok "${nama}"? Keanggotaanmu akan dihapus, tetapi kelompok dan data anggota lainnya tetap ada.`;
+
+        popupTombolKonfirmasi.textContent = isKetua
+            ? 'Ya, Bubarkan'
+            : 'Ya, Keluar';
+
+        popupTombolKonfirmasi.classList.toggle('danger', isKetua);
+
+        popupKelompok.classList.add('active');
+        popupKelompok.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    });
+});
+
+function tutupPopupKelompok() {
+    popupKelompok.classList.remove('active');
+    popupKelompok.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    formKelompokAktif = null;
+}
+
+popupBatal.addEventListener('click', tutupPopupKelompok);
+
+popupTombolKonfirmasi.addEventListener('click', function () {
+    if (formKelompokAktif) {
+        formKelompokAktif.submit();
+    }
+});
+
+popupKelompok.addEventListener('click', function (event) {
+    if (event.target === popupKelompok) {
+        tutupPopupKelompok();
+    }
+});
+
+document.addEventListener('keydown', function (event) {
+    if (
+        event.key === 'Escape' &&
+        popupKelompok.classList.contains('active')
+    ) {
+        tutupPopupKelompok();
+    }
+});
+
+/* SIDEBAR */
 (() => {
     const sidebar = document.getElementById('sidebar');
     const tombol = document.getElementById('sidebarToggle');
@@ -657,7 +982,9 @@ function salinKode(kode) {
 
     sidebar.querySelectorAll('a').forEach(link => {
         link.addEventListener('click', () => {
-            if (tampilanPonsel()) aturSidebar(false);
+            if (tampilanPonsel()) {
+                aturSidebar(false);
+            }
         });
     });
 
@@ -675,5 +1002,6 @@ function salinKode(kode) {
     aturSidebar(!tampilanPonsel());
 })();
 </script>
+
 </body>
 </html>
