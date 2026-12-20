@@ -1261,7 +1261,7 @@ foreach ($daftar_proyek as $proyek) {
                     buka ? 'Tutup sidebar' : 'Buka sidebar'
                 );
 
-                tombol.innerHTML = buka ? '&#10005;' : '&#9776;';
+                tombol.innerHTML = '&#9776;';
             }
 
             tombol.addEventListener('click', () => {

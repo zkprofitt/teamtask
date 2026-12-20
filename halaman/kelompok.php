@@ -971,7 +971,7 @@ document.addEventListener('keydown', function (event) {
         document.body.classList.toggle('sidebar-open', overlayAktif);
 
         tombol.setAttribute('aria-expanded', String(buka));
-        tombol.innerHTML = buka ? '&#10005;' : '&#9776;';
+        tombol.innerHTML = '&#9776;';
     }
 
     tombol.addEventListener('click', () => {
