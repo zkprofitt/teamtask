@@ -280,7 +280,7 @@ $persentase_pribadi = $total_tugas > 0
         document.body.classList.toggle('sidebar-open', overlayAktif);
         tombol.setAttribute('aria-expanded', String(buka));
         tombol.setAttribute('aria-label', buka ? 'Tutup sidebar' : 'Buka sidebar');
-        tombol.innerHTML = buka ? '&#10005;' : '&#9776;';
+        tombol.innerHTML = '&#9776;';
     }
     tombol.addEventListener('click', () => aturSidebar(sidebar.classList.contains('closed')));
     overlay.addEventListener('click', () => aturSidebar(false));

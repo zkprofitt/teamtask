@@ -1473,6 +1473,13 @@ foreach ($daftar_tugas as $tugas) {
             display: none !important;
         }
 
+        /* Mengubah ikon kalender menjadi putih */
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
         @media(max-width:1050px) {
             .tugas-grid {
                 grid-template-columns: 1fr
@@ -1946,7 +1953,7 @@ foreach ($daftar_tugas as $tugas) {
 
                     tombol.setAttribute('aria-expanded', String(buka));
                     tombol.setAttribute('aria-label', buka ? 'Tutup sidebar' : 'Buka sidebar');
-                    tombol.innerHTML = buka ? '&#10005;' : '&#9776;';
+                    tombol.innerHTML = '&#9776;';
                 }
 
                 tombol.addEventListener('click', () => {
